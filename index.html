@@ -1,129 +1,213 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#0a0e0c">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#07110d">
 <title>Competitor Spotter</title>
 <style>
-:root{--bg:#0a0e0c;--card:#0f1512;--fg:#d7ffe9;--mut:#6f8f80;--line:#1d2b24;--pick:#00e68a;--ign:#ff4d6d;--acc:#00e68a;--sh:0 0 0 1px #00e68a12,0 0 24px #00e68a0d}
+:root{--bg:#06100c;--bg2:#0b1f17;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.07);--fg:#eefaf4;--mut:#8fa89b;--line:rgba(255,255,255,.09);--acc:#2ee6a6;--acc2:#12b886;--red:#ff5b6b;--vio:#a78bfa;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background-image:radial-gradient(#00e68a0a 1px,transparent 1px);background-size:22px 22px}
-button{font:inherit;color:inherit;cursor:pointer}
-#app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:10;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
-header h1{font-size:15px;margin:0;flex:1;color:var(--acc);font-weight:600}header h1:before{content:'$ ';color:var(--mut)}header h1:after{content:'_';animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
-.pill{font-size:12px;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:2px 8px}
-#sv{font-size:12px;color:var(--mut);min-width:60px;text-align:right}
-.store{background:var(--card);margin:12px;border-radius:8px;box-shadow:var(--sh);overflow:hidden;border:1px solid var(--line)}
-.store .hd{padding:14px 16px 10px}
-.dom{font-size:19px;font-weight:700;word-break:break-all;color:var(--fg)}.dom:before{content:'> ';color:var(--acc)}
-.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.b{font-size:12px;padding:2px 8px;border-radius:3px;background:var(--bg);color:var(--mut);border:1px solid var(--line)}
-.b.g{background:#00e68a1a;color:var(--pick);border-color:#00e68a66}
-.open{display:inline-block;margin-top:4px;color:var(--acc);font-weight:600;text-decoration:none}
-.sec{padding:8px 16px 4px;font-size:12px;color:var(--mut)}.sec:before{content:'// '}
-.shot{display:block;width:100%;height:auto;min-height:220px;background:linear-gradient(90deg,var(--bg),var(--line),var(--bg));background-size:200% 100%;animation:sk 1.2s infinite linear;border-top:1px solid var(--line)}
+html,body{margin:0;color:var(--fg);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;background:var(--bg)}
+body{background:radial-gradient(1200px 600px at 20% -10%,#0f3a2a 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#0a2a3a55 0%,transparent 60%),var(--bg);background-attachment:fixed;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+svg{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.125em}
+#app{max-width:1280px;margin:0 auto;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(var(--bg) 60%,transparent);backdrop-filter:blur(8px)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;flex:1}
+.logo svg{color:var(--acc);font-size:24px;fill:var(--acc);stroke:var(--acc)}
+.tabs{display:none;gap:4px}
+.tabs button{padding:12px 14px;color:var(--mut);font-weight:600;display:flex;align-items:center;gap:8px;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--acc);border-color:var(--acc)}
+.cnt{font-size:12px;font-weight:700;background:var(--card2);color:var(--fg);border-radius:99px;padding:1px 8px}
+.on>.cnt{background:var(--acc);color:#04130c}
+#sv{border:1px solid var(--acc);color:var(--acc);border-radius:10px;padding:5px 11px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center;background:#2ee6a614;min-width:86px;justify-content:center}
+#sv.busy{border-color:var(--line);color:var(--mut);background:none}
+main{padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 8px 30px #0004}
+.chead{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:600;font-size:14px}
+.chead svg{color:var(--mut)}
+.shotbox{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.shot{display:block;width:100%;height:auto;min-height:200px;border-radius:10px;background:linear-gradient(90deg,#fff1,#fff2,#fff1);background-size:200% 100%;animation:sk 1.2s infinite linear}
 .shot.ld{animation:none;background:none}
 @keyframes sk{to{background-position:-200% 0}}
-#bar{position:fixed;left:0;right:0;bottom:56px;z-index:12;padding:10px 12px calc(10px + env(safe-area-inset-bottom)*0);background:linear-gradient(transparent,var(--bg) 35%);display:flex;gap:12px;max-width:640px;margin:0 auto}
-#bar button{flex:1;height:58px;border-radius:8px;font:700 16px ui-monospace,Menlo,monospace;background:var(--bg);transition:transform .08s}
-#bar button:active{transform:scale(.96)}
-#bi{border:2px solid var(--ign);color:var(--ign)}#bp{border:2px solid var(--pick);color:var(--pick);box-shadow:0 0 18px #00e68a33}#bi:active{background:var(--ign);color:#000}#bp:active{background:var(--pick);color:#000}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:13;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);max-width:640px;margin:0 auto}
-nav button{flex:1;border:0;background:none;padding:10px 0 9px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;height:56px}
-nav button b{font-size:16px;color:var(--fg)}nav button{font-family:inherit}nav button.on{color:var(--acc)}nav button.on b{color:var(--acc)}
-.row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card)}
-.row .t{flex:1;min-width:0}.row .t a{font-weight:600;color:var(--fg);text-decoration:none;word-break:break-all}
-.row button,.btn{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 12px;font-weight:600}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#000}
-.empty{text-align:center;color:var(--mut);padding:60px 24px}
-.empty big{display:block;font-size:42px;margin-bottom:6px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px;padding:14px 16px}
-.panel h3{margin:0 0 4px;font-size:16px}.panel p{margin:4px 0 10px;color:var(--mut);font-size:13px}
-.panel input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);margin:4px 0;font:16px ui-monospace,Menlo,monospace}
-.panel .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-#toast{position:fixed;left:50%;bottom:140px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#000;border:1px solid var(--acc);color:var(--fg);border-radius:6px;padding:11px 14px;display:flex;gap:14px;align-items:center;z-index:30;transition:.18s;max-width:92vw;font-size:14px}
+.left{color:var(--acc);font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;padding:4px 4px 10px}
+.dom{font-size:24px;font-weight:700;letter-spacing:-.4px;word-break:break-all;display:flex;gap:8px;align-items:center}
+.dom a{color:var(--mut);font-size:18px;display:flex}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 12px}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;padding:6px 11px;border-radius:99px;background:#a78bfa22;color:#cdbdff;border:1px solid #a78bfa44}
+.chip.g{background:#2ee6a61f;color:#7ff3c9;border-color:#2ee6a655}
+.side{display:none}
+#bar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;max-width:560px;margin:0 auto}
+.circ{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;border:2px solid;transition:transform .08s;backdrop-filter:blur(6px)}
+.circ:active{transform:scale(.92)}
+.circ.x{background:#ff5b6b30;border-color:var(--red);color:#ff8794}
+.circ.v{background:#2ee6a633;border-color:var(--acc);color:var(--acc);box-shadow:0 0 22px #2ee6a640}
+.mid{flex:1;height:48px;border-radius:99px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 6px;color:var(--mut);font-size:14px;backdrop-filter:blur(6px)}
+.mid button{width:40px;height:40px;display:grid;place-items:center;font-size:18px;color:var(--fg);border-radius:50%}
+.mid button:active{background:var(--card2)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;background:rgba(6,16,12,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;font-size:12px;color:var(--mut);position:relative;height:62px}
+nav button svg{font-size:22px}
+nav button.on{color:var(--acc)}
+nav button.on:after{content:"";position:absolute;bottom:0;width:36px;height:3px;border-radius:3px;background:var(--acc)}
+nav .bd{position:absolute;top:5px;left:calc(50% + 6px);font-size:10px;font-weight:700;background:var(--acc2);color:#04130c;border-radius:99px;padding:0 6px;min-width:18px;text-align:center}
+nav button[data-v=ignore] .bd{background:var(--red);color:#fff}
+.h2{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;padding:6px 4px 2px}.h2 svg{color:var(--acc)}
+.sub{color:var(--mut);padding:0 4px 12px}
+.row{display:flex;align-items:center;gap:10px;padding:13px 14px;margin-bottom:8px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.row .t{flex:1;min-width:0;font-weight:600;word-break:break-all}.row .t a{color:var(--fg);text-decoration:none;display:flex;gap:8px;align-items:center}
+.row .t svg{color:var(--mut)}
+.ib{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--mut);background:var(--card2);font-size:18px}
+.ib:active{color:var(--fg)}
+.empty{text-align:center;color:var(--mut);padding:70px 24px}.empty svg{font-size:46px;color:var(--acc);display:block;margin:0 auto 10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.panel h3{margin:0 0 2px;font-size:17px;display:flex;gap:8px;align-items:center}.panel h3 svg{color:var(--acc)}
+.panel p{margin:2px 0 10px;color:var(--mut);font-size:13px}
+.fld{display:flex;align-items:center;gap:10px;background:#0006;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
+.fld svg{color:var(--mut);font-size:20px}.fld label{display:block;font-size:11px;color:var(--mut)}
+.fld input{width:100%;background:none;border:0;outline:0;color:var(--fg);font:15px inherit;padding:2px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;padding:12px 16px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:600}
+.btn.pri{background:linear-gradient(180deg,#3df0b0,#1fcf92);color:#03150d;border-color:transparent;width:100%;font-size:16px}
+.btn.sm{padding:9px 12px;font-size:13px;flex:1}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:150px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:#10201a;border:1px solid var(--line);border-radius:12px;padding:11px 14px;display:flex;gap:14px;align-items:center;z-index:40;transition:.18s;max-width:92vw;font-size:14px;box-shadow:0 8px 30px #000a}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#toast button{background:none;border:0;color:var(--acc);font-weight:700;font-size:15px}
+#toast button{color:var(--acc);font-weight:700}
+.deskact{display:none}
+.kbd{border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:12px;color:var(--mut);background:var(--card2)}
+.sc{display:flex;justify-content:space-between;align-items:center;padding:7px 0;color:var(--fg)}.sc span:first-child{display:flex;gap:10px;align-items:center}.sc svg{color:var(--mut)}
+@media(min-width:900px){
+ #app{padding-bottom:40px}nav,#bar{display:none!important}
+ .tabs{display:flex}.logo{flex:none;margin-right:20px}header{padding:14px 28px}
+ header:after{content:"";order:2;flex:1}.tabs{order:1}#sv{order:3}
+ main{padding:0 28px}
+ .rv{display:grid;grid-template-columns:300px 1fr 1fr;gap:16px;align-items:start}
+ .side{display:block}.mobhead{display:none}
+ .rv .side{position:sticky;top:76px}
+ .shots{display:contents}
+ .shotbox{max-height:62vh;overflow-y:auto}
+ .deskact{grid-column:2/4;display:flex;gap:14px;align-items:center;justify-content:center;padding:6px 0}
+ .split{flex:1;max-width:560px;display:flex;height:60px;border-radius:99px;overflow:hidden;border:2px solid var(--acc);box-shadow:0 0 26px #2ee6a633}
+ .split button{flex:1;font-size:18px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center}
+ .split .i{background:#ff5b6b2a;color:#ff8794;border-right:1px solid var(--line)}.split .p{background:#2ee6a62e;color:var(--acc)}
+ .split button:hover{filter:brightness(1.25)}
+ .deskact .btn{height:60px;border-radius:99px;padding:0 22px}
+ #toast{bottom:30px}
+ .row,.panel{max-width:720px}
+}
 </style></head><body>
 <div id="app">
- <header><h1>competitor-spotter</h1><span class="pill" id="left"></span><span id="sv"></span></header>
+ <header><div class="logo" id="logo"></div><div class="tabs" id="tabs"></div><div id="sv"></div></header>
  <main id="m"></main>
 </div>
-<div id="bar" style="display:none"><button id="bi">[x] ignore</button><button id="bp">[✓] pick</button></div>
+<div id="bar" style="display:none">
+ <button class="circ x" data-a="ignore" aria-label="Ignore"></button>
+ <div class="mid"><button data-a="back" aria-label="Undo last"></button><span>Tap to decide</span><button data-a="skip" aria-label="Skip"></button></div>
+ <button class="circ v" data-a="pick" aria-label="Pick"></button>
+</div>
 <div id="toast"><span id="tmsg"></span><button id="tundo">Undo</button></div>
-<nav id="nav">
- <button data-v="review"><b id="n-r">0</b>review</button>
- <button data-v="pick"><b id="n-p">0</b>picked</button>
- <button data-v="ignore"><b id="n-i">0</b>ignored</button>
- <button data-v="settings"><b>⚙</b>config</button>
-</nav>
+<nav id="nav"></nav>
 <script>
+const IC={
+bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+undo:'<path d="M3 7v6h6M3 13a9 9 0 1 0 3-7"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.100 2.100M4.900 19.100 7 17M17 7l2.100-2.100"/>',
+layers:'<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',skip:'<path d="m5 5 7 7-7 7M13 5l7 7-7 7"/>',
+mon:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+gh:'<circle cx="12" cy="12" r="9"/><path d="M9 20v-3.500c-3 .8-3.500-1.500-4.500-2M15 20v-3a2.500 2.500 0 0 0-.7-2c2.500-.3 4-1.300 4-4.500 0-1-.4-1.800-1-2.500.2-.7.2-1.700-.2-2.500 0 0-.8-.2-2.500 1a8 8 0 0 0-4.200 0C7.200 5.300 6.500 5.500 6.500 5.500c-.4.800-.4 1.800-.2 2.500-.6.700-1 1.500-1 2.500 0 3.200 1.500 4.200 4 4.500"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+sync:'<path d="M21 12a9 9 0 0 1-15 6.700L3 16M3 12a9 9 0 0 1 15-6.700L21 8M21 3v5h-5M3 21v-5h5"/>',code:'<path d="m8 6-6 6 6 6M16 6l6 6-6 6"/>',
+file:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+dot:'<circle cx="12" cy="12" r="4"/>',cube:'<path d="m12 2 9 5v10l-9 5-9-5V7zM12 12l9-5M12 12v10M12 12 3 7"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24">${IC[n]}</svg>`;
 const LS=window.localStorage,API='https://api.github.com/repos/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CFG={repo:LS.getItem('sp_repo')||'',token:LS.getItem('sp_token')||''};
-let data=null,dec={},view='review',pend={},flushT=null,saving=false,tT=null,lastUndo=null;
-// ---- setup links / codes
+let data=null,dec={},view='review',pend={},flushT=null,saving=false,tT=null,lastUndo=null,hist=[],skipped=[];
 function applyCode(raw){try{raw=raw.trim();const mm=raw.match(/#(?:setup|c)=(.+)$/);if(mm)raw=mm[1];raw=raw.replace(/^(setup|c)=/,'');const [r,t]=atob(raw).split('|');if(!r||!t||!r.includes('/'))return false;CFG={repo:r,token:t};LS.setItem('sp_repo',r);LS.setItem('sp_token',t);return true}catch(e){return false}}
 try{const h=location.hash;if(/^#(setup|c)=/.test(h)){applyCode(h);history.replaceState(null,'',location.pathname)}}catch(e){}
 const code=()=>btoa(CFG.repo+'|'+CFG.token),link=()=>location.origin+location.pathname+'#setup='+code();
-// ---- github
 const hdr=raw=>({Authorization:'Bearer '+CFG.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'});
 async function getJSON(path){const r=await fetch(API+CFG.repo+'/contents/'+path+'?ref=main',{headers:hdr(true),cache:'no-store'});if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
 const bundles=new Map();
 function bundle(d){if(!bundles.has(d))bundles.set(d,fetch(API+CFG.repo+'/contents/b/'+encodeURIComponent(d)+'.json?ref=shots',{headers:hdr(true)}).then(r=>r.ok?r.json():Promise.reject()).catch(()=>{bundles.delete(d);return null}));return bundles.get(d)}
-// ---- data
 const bucket=s=>dec[s.domain]?dec[s.domain].decision:(s.catalog.length?'review':'wait');
-const queue=()=>data?data.stores.filter(s=>bucket(s)==='review'):[];
+function queue(){if(!data)return[];const q=data.stores.filter(s=>bucket(s)==='review');const a=q.filter(s=>!skipped.includes(s.domain)),b=skipped.map(d=>q.find(s=>s.domain===d)).filter(Boolean);return a.concat(b)}
 async function load(){
  if(!CFG.repo||!CFG.token){view='settings';return render()}
  try{const [d,c]=await Promise.all([getJSON('data.json'),getJSON('decisions.json').catch(()=>({}))]);
   if(!Object.keys(pend).length&&!saving)dec=c;data=d;try{LS.setItem('sp_cache',JSON.stringify({d,c:dec}))}catch(e){}
- }catch(e){if(!data){setMsg('Could not load: '+e.message+'. Check Settings.');view='settings'}}
+ }catch(e){if(!data){window._msg='Could not load: '+e.message+'. Check the connection below.';view='settings'}}
  render()}
-function setMsg(t){window._msg=t}
-function counts(){const c={review:0,pick:0,ignore:0};(data?data.stores:[]).forEach(s=>{const b=bucket(s);if(c[b]!==undefined)c[b]++});
- $('n-r').textContent=c.review;$('n-p').textContent=c.pick;$('n-i').textContent=c.ignore;$('left').textContent='['+c.review+' left]';
- document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));return c}
-// ---- render
+function counts(){const c={review:0,pick:0,ignore:0};(data?data.stores:[]).forEach(s=>{const b=bucket(s);if(c[b]!==undefined)c[b]++});return c}
+function chrome(c){
+ $('logo').innerHTML=ic('bolt')+'Competitor Spotter';
+ const T=[['review','Review',c.review],['pick','Picked',c.pick],['ignore','Ignored',c.ignore],['settings','Config']];
+ $('tabs').innerHTML=T.map(t=>`<button data-v="${t[0]}" class="${view===t[0]?'on':''}">${t[1]}${t[2]!==undefined?`<span class="cnt">${t[2]}</span>`:''}</button>`).join('');
+ const N=[['review','layers','Review',c.review],['pick','bookmark','Picked',c.pick],['ignore','ban','Ignored',c.ignore],['settings','gear','Config']];
+ $('nav').innerHTML=N.map(t=>`<button data-v="${t[0]}" class="${view===t[0]?'on':''}">${ic(t[1])}${t[3]!==undefined?`<span class="bd">${t[3]}</span>`:''}${t[2]}</button>`).join('');
+ document.querySelectorAll('#tabs button,#nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+ document.querySelector('[data-a=ignore]').innerHTML=ic('x');document.querySelector('[data-a=pick]').innerHTML=ic('check');
+ document.querySelector('[data-a=back]').innerHTML=ic('left');document.querySelector('[data-a=skip]').innerHTML=ic('right');
+ setSv()}
+let svText='';function setSv(t){if(t!==undefined)svText=t;const busy=/Saving|Retry/.test(svText);$('sv').className=busy?'busy':'';$('sv').innerHTML=busy?svText:ic('check')+' Saved'}
 function render(){
- const c=counts();$('bar').style.display=view==='review'&&queue().length?'flex':'none';
+ const c=counts();chrome(c);
+ $('bar').style.display=view==='review'&&queue().length?'flex':'none';
  if(view==='settings')return settings();
- if(!data){$('m').innerHTML='<div class="empty"><big>⏳</big>Loading…</div>';return}
- if(view==='review')return review();
+ if(!data){$('m').innerHTML='<div class="empty">'+ic('sync')+'Loading…</div>';return}
+ if(view==='review')return review(c);
  const list=data.stores.filter(s=>bucket(s)===view);
- $('m').innerHTML=list.length?list.map(s=>`<div class="row"><div class="t"><a href="https://${esc(s.domain)}" target="_blank" rel="noopener noreferrer">${esc(s.domain)} ↗</a></div><button data-undo="${esc(s.domain)}">${view==='pick'?'Remove':'Restore'}</button></div>`).join(''):`<div class="empty"><big>${view==='pick'?'⭐':'🗑️'}</big>Nothing here yet.</div>`;
+ const pk=view==='pick';
+ $('m').innerHTML=`<div class="h2">${ic(pk?'bookmark':'ban')}${pk?'Picked':'Ignored'} (${list.length})</div><div class="sub">${pk?'Stores you want to explore further.':'Stores you\'ve filtered out.'}</div>`+
+  (list.length?list.map(s=>`<div class="row"><div class="t"><a href="https://${esc(s.domain)}" target="_blank" rel="noopener noreferrer">${esc(s.domain)} ${ic('ext')}</a></div><button class="ib" data-undo="${esc(s.domain)}" title="${pk?'Remove':'Restore'}">${ic(pk?'trash':'undo')}</button></div>`).join(''):`<div class="empty">${ic(pk?'bookmark':'ban')}Nothing here yet.</div>`);
  window.scrollTo(0,0)}
-function review(){
+function chips(s){return s.badges.map(x=>`<span class="chip ${/likely|exact/.test(x)&&!/adjustkart/.test(x)?'g':''}">${ic(/adjustkart|minimog/.test(x)?'dot':'check')}${esc(x)}</span>`).join('')}
+function review(c){
  const q=queue(),s=q[0];
- if(!s){$('m').innerHTML=`<div class="empty"><big>✔</big>queue empty.<br>New stores appear as they are found (${data.total} Indian stores total, the rest still being captured).</div>`;return}
- const sec=(t,a)=>a.length?`<div class="sec">${t}</div>`+a.map(f=>`<img class="shot" data-f="${esc(f)}" alt="">`).join(''):'';
- $('m').innerHTML=`<div class="store" id="cur"><div class="hd"><div class="dom">${esc(s.domain)}</div><div class="badges">${s.badges.map(x=>`<span class="b ${/likely|exact/.test(x)?'g':''}">${esc(x)}</span>`).join('')}</div><a class="open" href="https://${esc(s.domain)}" target="_blank" rel="noopener noreferrer">open --live ↗</a></div>${sec('Catalog',s.catalog)}${sec('Product page',s.product)}</div>`;
+ if(!s){$('m').innerHTML=`<div class="empty">${ic('check')}Queue empty.<br>New stores appear as they are found (${data.total} Indian stores in total, the rest still being captured).</div>`;return}
+ const box=(t,i,a)=>a.length?`<div class="card"><div class="chead">${ic(i)}${t}</div><div class="shotbox">${a.map(f=>`<img class="shot" data-f="${esc(f)}" alt="">`).join('')}</div></div>`:'';
+ const lnk=`<a href="https://${esc(s.domain)}" target="_blank" rel="noopener noreferrer" aria-label="Open live store">${ic('ext')}</a>`;
+ $('m').innerHTML=`<div id="cur" class="rv">
+  <div class="side"><div class="card" style="padding:16px"><div style="color:var(--mut);font-size:13px">Current store</div><div class="dom" style="margin-top:4px">${esc(s.domain)}${lnk}</div><div class="chips" style="margin-bottom:0">${chips(s)}</div></div>
+   <div class="card" style="padding:14px 16px;margin-top:14px;background:#2ee6a61a;border-color:#2ee6a644"><div class="dom" style="font-size:26px;color:var(--acc)">${ic('cube')}${c.review} <span style="font-weight:500;font-size:20px">left</span></div></div>
+   <div class="card" style="padding:12px 16px;margin-top:14px"><div style="font-weight:700;margin-bottom:4px">Shortcuts</div>
+    <div class="sc"><span>${ic('right')}Pick</span><span class="kbd">P</span></div><div class="sc"><span>${ic('left')}Ignore</span><span class="kbd">I</span></div><div class="sc"><span>${ic('skip')}Skip</span><span class="kbd">→</span></div><div class="sc"><span>${ic('undo')}Undo</span><span class="kbd">U</span></div></div></div>
+  <div class="mobhead"><div class="left"><span>${c.review} left</span></div><div class="dom">${esc(s.domain)}${lnk}</div><div class="chips">${chips(s)}</div></div>
+  <div class="shots">${box('Catalog (Homepage)','mon',s.catalog)}${box('Product Page','tag',s.product)}</div>
+  <div class="deskact"><button class="btn" data-a="skip">${ic('skip')} Skip</button><div class="split"><button class="i" data-a="ignore">${ic('x')} Ignore</button><button class="p" data-a="pick">${ic('check')} Pick</button></div><button class="btn" data-a="back">${ic('undo')} Undo</button></div>
+ </div>`;
  bundle(s.domain).then(b=>{document.querySelectorAll('#cur img').forEach(el=>{const u=b&&b[el.dataset.f];if(u&&el.isConnected){el.src=u;el.classList.add('ld')}})});
- q.slice(1,6).forEach(n=>bundle(n.domain)); // prefetch next 5 stores
+ q.slice(1,6).forEach(n=>bundle(n.domain));
  window.scrollTo(0,0)}
 function settings(){
- const on=CFG.repo&&CFG.token,msg=window._msg?`<p style="color:var(--ign)">${esc(window._msg)}</p>`:'';
- $('m').innerHTML=msg+`<div class="panel"><h3>Connection</h3><p>Private data repo and a token limited to it. Stored only in this browser.</p><input id="r" placeholder="owner/private-repo" value="${esc(CFG.repo)}" autocapitalize="off"><input id="t" type="password" placeholder="GitHub token" value="${esc(CFG.token)}"><div class="acts"><button class="btn pri" id="sv1">${on?'Update & reload':'Connect'}</button>${on?'<button class="btn" id="fg">Forget on this device</button>':''}</div></div>`+
- (on?`<div class="panel"><h3>Use on another phone</h3><p>Copy the setup link, send it to yourself and open it on the new device. It connects by itself. <b>Treat it like a password</b>: it contains your token.</p><div class="acts"><button class="btn pri" id="cl">Copy setup link</button><button class="btn" id="cc">Copy setup code</button></div></div>`:'')+
- `<div class="panel"><h3>Have a setup code?</h3><p>Paste the code or link from your other device. (iPhone home-screen apps keep their own storage: paste here.)</p><input id="sc" placeholder="Paste setup code or link"><div class="acts"><button class="btn pri" id="uc">Connect this device</button></div></div>`;
+ const on=CFG.repo&&CFG.token,msg=window._msg?`<div class="panel" style="border-color:var(--red);color:#ff9aa5">${esc(window._msg)}</div>`:'';
+ $('m').innerHTML=`<div class="h2">${ic('gear')}Config</div><div class="sub">Connection &amp; sync settings.</div>${msg}
+ <div class="panel"><div class="fld">${ic('gh')}<div style="flex:1"><label>Repository (GitHub)</label><input id="r" placeholder="owner/private-repo" value="${esc(CFG.repo)}" autocapitalize="off" autocomplete="off"></div></div>
+ <div class="fld">${ic('key')}<div style="flex:1"><label>Token</label><input id="t" type="password" placeholder="github_pat_…" value="${esc(CFG.token)}" autocomplete="off"></div><button id="ey" class="ib" style="background:none">${ic('eye')}</button></div>
+ <button class="btn pri" id="sv1">${ic('sync')} ${on?'Save &amp; Sync':'Connect'}</button>${on?'<div class="acts"><button class="btn sm" id="fg">Forget on this device</button></div>':''}</div>
+ ${on?`<div class="panel"><h3>${ic('link')}Connect another phone</h3><p>Share this setup link or code with another device. <b>Treat it like a password</b>: it contains your token.</p><div class="acts"><button class="btn sm" id="cl">${ic('file')} Copy Setup Link</button><button class="btn sm" id="cc">${ic('code')} Copy Setup Code</button></div></div>`:''}
+ <div class="panel"><h3>${ic('code')}Have a setup code?</h3><p>Paste the code or link from your other device (also for the iPhone home-screen app, which keeps its own storage).</p><div class="fld"><input id="sc" placeholder="Paste setup code or link"></div><div class="acts"><button class="btn sm" id="uc">Connect this device</button></div></div>`;
  $('sv1').onclick=()=>{CFG={repo:$('r').value.trim(),token:$('t').value.trim()};LS.setItem('sp_repo',CFG.repo);LS.setItem('sp_token',CFG.token);window._msg='';data=null;view='review';load()};
+ $('ey').onclick=()=>{$('t').type=$('t').type==='password'?'text':'password'};
  if($('fg'))$('fg').onclick=()=>{LS.removeItem('sp_repo');LS.removeItem('sp_token');CFG={repo:'',token:''};data=null;settings()};
  if($('cl'))$('cl').onclick=()=>cp(link(),'Setup link copied');if($('cc'))$('cc').onclick=()=>cp(code(),'Setup code copied');
  $('uc').onclick=()=>{if(applyCode($('sc').value)){window._msg='';data=null;view='review';load()}else toast('That code is not valid')};
  window.scrollTo(0,0)}
 async function cp(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){prompt('Copy this:',t)}}
-// ---- decisions: instant UI, background batched save
 function toast(msg,undo){$('tmsg').textContent=msg;$('tundo').style.display=undo?'':'none';lastUndo=undo||null;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),4500)}
-function setDec(d,v){if(v)dec[d]={decision:v,ts:Date.now()/1000};else delete dec[d];pend[d]=v?dec[d]:null;sv('Saving…');clearTimeout(flushT);flushT=setTimeout(flush,800)}
-function decide(v){const s=queue()[0];if(!s)return;setDec(s.domain,v);toast((v==='pick'?'Picked ':'Ignored ')+s.domain,s.domain);render()}
-function undo(d){setDec(d,null);toast('Back in review',null);render()}
+function setDec(d,v){if(v)dec[d]={decision:v,ts:Date.now()/1000};else delete dec[d];pend[d]=v?dec[d]:null;setSv('Saving…');clearTimeout(flushT);flushT=setTimeout(flush,800)}
+function decide(v){const s=queue()[0];if(!s)return;setDec(s.domain,v);hist.push(s.domain);toast((v==='pick'?'Picked ':'Ignored ')+s.domain,s.domain);render()}
+function undo(d){setDec(d,null);hist=hist.filter(x=>x!==d);toast('Back in review',null);render()}
+function skip(){const s=queue()[0];if(!s)return;skipped=skipped.filter(x=>x!==s.domain);skipped.push(s.domain);render()}
+function back(){const d=hist.pop();if(d){setDec(d,null);view='review';toast('Undid '+d,null);render()}}
 $('tundo').onclick=()=>{if(lastUndo){const d=lastUndo;lastUndo=null;$('toast').classList.remove('on');undo(d);view='review';render()}};
-$('bp').onclick=()=>decide('pick');$('bi').onclick=()=>decide('ignore');
-$('m').onclick=e=>{const d=e.target.dataset&&e.target.dataset.undo;if(d)undo(d)};
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
-addEventListener('keydown',e=>{if(view!=='review'||/INPUT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='p')decide('pick');else if(e.key==='ArrowLeft'||e.key==='x')decide('ignore');else if(e.key==='z'&&lastUndo)$('tundo').click()});
-function sv(t){$('sv').textContent=t}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){const x=a.dataset.a;if(x==='pick'||x==='ignore')decide(x);else if(x==='skip')skip();else if(x==='back')back();return}
+ const u=e.target.closest('[data-undo]');if(u)undo(u.dataset.undo)});
+addEventListener('keydown',e=>{if(view!=='review'||/INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='p')decide('pick');else if(k==='i')decide('ignore');else if(e.key==='ArrowRight')skip();else if(k==='u')back()});
+let tx=0,ty=0;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(view!=='review')return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>110&&Math.abs(dx)>Math.abs(dy)*2.2)decide(dx>0?'pick':'ignore')},{passive:true});
 async function flush(){
  if(saving){flushT=setTimeout(flush,500);return}
  const batch=pend;pend={};if(!Object.keys(batch).length)return;saving=true;
@@ -133,10 +217,9 @@ async function flush(){
    for(const k in batch){if(batch[k])cur[k]=batch[k];else delete cur[k]}
    const p=await fetch(API+CFG.repo+'/contents/decisions.json',{method:'PUT',headers:{...hdr(false),'Content-Type':'application/json'},body:JSON.stringify({message:'decisions',branch:'main',content:btoa(unescape(encodeURIComponent(JSON.stringify(cur)))),...(sha?{sha}:{})})});
    if(p.ok)ok=true;else if(p.status!==409&&p.status!==422)break}
-  if(!ok)throw 0;saving=false;sv(Object.keys(pend).length?'Saving…':'Saved ✓');if(Object.keys(pend).length)flushT=setTimeout(flush,300)}
- catch(e){for(const k in batch)if(!(k in pend))pend[k]=batch[k];saving=false;sv('Retrying…');flushT=setTimeout(flush,8000)}}
+  if(!ok)throw 0;saving=false;setSv(Object.keys(pend).length?'Saving…':'');if(Object.keys(pend).length)flushT=setTimeout(flush,300)}
+ catch(e){for(const k in batch)if(!(k in pend))pend[k]=batch[k];saving=false;setSv('Retrying…');flushT=setTimeout(flush,8000)}}
 addEventListener('beforeunload',e=>{if(Object.keys(pend).length||saving){e.preventDefault();e.returnValue=''}});
-// ---- boot: paint from cache instantly, then refresh
 try{const c=JSON.parse(LS.getItem('sp_cache')||'null');if(c&&CFG.token){data=c.d;dec=c.c||{};}}catch(e){}
 render();load();
 setInterval(()=>{if(CFG.token&&view!=='settings'&&!Object.keys(pend).length&&!saving)load()},10*60*1000);
