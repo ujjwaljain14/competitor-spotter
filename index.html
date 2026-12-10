@@ -28,8 +28,8 @@ main{padding:10px;max-width:760px;margin:auto}
 <main id="m"></main>
 <script>
 const LS=window.localStorage;
-try{const h=location.hash;const m0=h.match(/^#(?:setup|c)=(.+)$/);if(m0){applyCode(m0[1]);history.replaceState(null,'',location.pathname)}}catch(e){}
 let CFG={repo:LS.getItem('sp_repo')||'',token:LS.getItem('sp_token')||''};
+try{const h=location.hash;const m0=h.match(/^#(?:setup|c)=(.+)$/);if(m0){applyCode(m0[1]);history.replaceState(null,'',location.pathname)}}catch(e){}
 let data=null,dec={},tab='undecided';
 const m=document.getElementById('m');
 const API='https://api.github.com/repos/';
