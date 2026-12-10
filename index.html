@@ -28,6 +28,7 @@ main{padding:10px;max-width:760px;margin:auto}
 <main id="m"></main>
 <script>
 const LS=window.localStorage;
+try{const h=location.hash;if(h.startsWith('#c=')){const [r,t]=atob(h.slice(3)).split('|');if(r&&t){LS.setItem('sp_repo',r);LS.setItem('sp_token',t)}history.replaceState(null,'',location.pathname)}}catch(e){}
 let CFG={repo:LS.getItem('sp_repo')||'',token:LS.getItem('sp_token')||''};
 let data=null,dec={},tab='undecided';
 const m=document.getElementById('m');
