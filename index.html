@@ -23,12 +23,12 @@ main{padding:10px;max-width:760px;margin:auto}
 .note{padding:6px 12px;color:var(--mut);font-size:13px}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}
 </style></head><body>
-<header><h1>Competitor Spotter <span id="info" style="font-weight:400;color:var(--mut);font-size:12px"></span></h1>
+<header><h1><span style="float:right;cursor:pointer;font-size:20px" onclick="openSettings()" title="Settings">&#9881;</span>Competitor Spotter <span id="info" style="font-weight:400;color:var(--mut);font-size:12px"></span></h1>
 <div class="tabs"><button data-t="undecided" class="on">To review</button><button data-t="pick">Picked</button><button data-t="ignore">Ignored</button><button data-t="waiting">Waiting</button></div></header>
 <main id="m"></main>
 <script>
 const LS=window.localStorage;
-try{const h=location.hash;if(h.startsWith('#c=')){const [r,t]=atob(h.slice(3)).split('|');if(r&&t){LS.setItem('sp_repo',r);LS.setItem('sp_token',t)}history.replaceState(null,'',location.pathname)}}catch(e){}
+try{const h=location.hash;const m0=h.match(/^#(?:setup|c)=(.+)$/);if(m0){applyCode(m0[1]);history.replaceState(null,'',location.pathname)}}catch(e){}
 let CFG={repo:LS.getItem('sp_repo')||'',token:LS.getItem('sp_token')||''};
 let data=null,dec={},tab='undecided';
 const m=document.getElementById('m');
@@ -36,10 +36,21 @@ const API='https://api.github.com/repos/';
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function hdr(raw){return {'Authorization':'Bearer '+CFG.token,'Accept':raw?'application/vnd.github.raw+json':'application/vnd.github+json'}}
 async function getJSON(path,ref){const r=await fetch(API+CFG.repo+'/contents/'+path+'?ref='+ref,{headers:hdr(true),cache:'no-store'});if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
-function setup(msg){m.innerHTML='<div class="card"><div class="top"><div class="dom">Connect</div><p class="note" style="padding:6px 0">'+(msg||'')+'Enter your private repo (owner/name) and a read+write token limited to that repo. They stay in this browser only.</p>'+
- '<input id="r" placeholder="owner/private-repo" value="'+esc(CFG.repo)+'" style="width:100%;padding:10px;margin:4px 0"><input id="t" type="password" placeholder="GitHub token" style="width:100%;padding:10px;margin:4px 0"></div>'+
- '<div class="act"><button class="p" onclick="save()">Connect</button></div></div>'}
-function save(){CFG.repo=document.getElementById('r').value.trim();CFG.token=document.getElementById('t').value.trim();LS.setItem('sp_repo',CFG.repo);LS.setItem('sp_token',CFG.token);load()}
+function applyCode(raw){try{raw=raw.trim();if(raw.includes('#'))raw=raw.split('#').pop().replace(/^(setup|c)=/,'');raw=raw.replace(/^(setup|c)=/,'');const [r,t]=atob(raw).split('|');if(!r||!t||!r.includes('/'))return false;CFG.repo=r;CFG.token=t;LS.setItem('sp_repo',r);LS.setItem('sp_token',t);return true}catch(e){return false}}
+function code(){return btoa(CFG.repo+'|'+CFG.token)}
+function link(){return location.origin+location.pathname+'#setup='+code()}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);alert(msg)}catch(e){prompt('Copy this:',t)}}
+function openSettings(){tab='settings';setup('')}
+function setup(msg){const on=CFG.repo&&CFG.token;
+ m.innerHTML='<div class="card"><div class="top"><div class="dom">Connection</div><p class="note" style="padding:6px 0">'+(msg||'')+'Private data repo and a token limited to it. Stored only in this browser.</p>'+
+ '<input id="r" placeholder="owner/private-repo" value="'+esc(CFG.repo)+'" style="width:100%;padding:10px;margin:4px 0"><input id="t" type="password" placeholder="GitHub token" value="'+esc(CFG.token)+'" style="width:100%;padding:10px;margin:4px 0"></div>'+
+ '<div class="act"><button class="p" onclick="save()">'+(on?'Update &amp; reload':'Connect')+'</button>'+(on?'<button class="u" onclick="forget()">Forget</button>':'')+'</div></div>'+
+ (on?'<div class="card"><div class="top"><div class="dom">Use on another phone</div><p class="note" style="padding:6px 0">Copy the setup link, send it to yourself and open it on the other device. It connects automatically. <b>Treat it like a password</b>: it contains your token.</p></div><div class="act"><button class="p" onclick="copy(link(),\'Setup link copied\')">Copy setup link</button><button class="u" onclick="copy(code(),\'Setup code copied\')">Copy setup code</button></div><p class="note">Home-screen app on iPhone has its own storage: open it, go to Settings and paste the setup code below.</p></div>':'')+
+ '<div class="card"><div class="top"><div class="dom">Have a setup code?</div><p class="note" style="padding:6px 0">Paste the setup code or link from your other device.</p><input id="sc" placeholder="Paste setup code or link" style="width:100%;padding:10px;margin:4px 0"></div><div class="act"><button class="p" onclick="useCode()">Connect this device</button></div></div>'+
+ (on?'<div class="act"><button class="u" onclick="tab=\'undecided\';load()">Back to stores</button></div>':'')}
+function useCode(){if(applyCode(document.getElementById('sc').value)){tab='undecided';load()}else alert('That setup code is not valid')}
+function forget(){LS.removeItem('sp_repo');LS.removeItem('sp_token');CFG={repo:'',token:''};data=null;setup('')}
+function save(){CFG.repo=document.getElementById('r').value.trim();CFG.token=document.getElementById('t').value.trim();LS.setItem('sp_repo',CFG.repo);LS.setItem('sp_token',CFG.token);tab='undecided';load()}
 async function load(){
  if(!CFG.repo||!CFG.token)return setup('');
  try{data=await getJSON('data.json','main');try{dec=await getJSON('decisions.json','main')}catch(e){dec={}}render()}
@@ -80,6 +91,6 @@ async function decide(d,v){
   if(p.ok){dec=cur;render();return}
   if(p.status!==409&&p.status!==422)break}
  alert('Could not save, try again')}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
-load();setInterval(()=>{if(CFG.token)load()},30*60*1000);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;if(!data)return load();render();window.scrollTo(0,0)});
+load();setInterval(()=>{if(CFG.token&&tab!=='settings')load()},30*60*1000);
 </script></body></html>
