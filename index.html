@@ -70,8 +70,8 @@ const code=()=>btoa(CFG.repo+'|'+CFG.token),link=()=>location.origin+location.pa
 // ---- github
 const hdr=raw=>({Authorization:'Bearer '+CFG.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'});
 async function getJSON(path){const r=await fetch(API+CFG.repo+'/contents/'+path+'?ref=main',{headers:hdr(true),cache:'no-store'});if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
-const cache=new Map();
-function img(f){if(!cache.has(f))cache.set(f,fetch(API+CFG.repo+'/contents/'+f.split('/').map(encodeURIComponent).join('/')+'?ref=shots',{headers:hdr(true)}).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(b)).catch(()=>{cache.delete(f);return null}));return cache.get(f)}
+const bundles=new Map();
+function bundle(d){if(!bundles.has(d))bundles.set(d,fetch(API+CFG.repo+'/contents/b/'+encodeURIComponent(d)+'.json?ref=shots',{headers:hdr(true)}).then(r=>r.ok?r.json():Promise.reject()).catch(()=>{bundles.delete(d);return null}));return bundles.get(d)}
 // ---- data
 const bucket=s=>dec[s.domain]?dec[s.domain].decision:(s.catalog.length?'review':'wait');
 const queue=()=>data?data.stores.filter(s=>bucket(s)==='review'):[];
@@ -99,9 +99,8 @@ function review(){
  if(!s){$('m').innerHTML=`<div class="empty"><big>✔</big>queue empty.<br>New stores appear as they are found (${data.total} Indian stores total, the rest still being captured).</div>`;return}
  const sec=(t,a)=>a.length?`<div class="sec">${t}</div>`+a.map(f=>`<img class="shot" data-f="${esc(f)}" alt="">`).join(''):'';
  $('m').innerHTML=`<div class="store" id="cur"><div class="hd"><div class="dom">${esc(s.domain)}</div><div class="badges">${s.badges.map(x=>`<span class="b ${/likely|exact/.test(x)?'g':''}">${esc(x)}</span>`).join('')}</div><a class="open" href="https://${esc(s.domain)}" target="_blank" rel="noopener noreferrer">open --live ↗</a></div>${sec('Catalog',s.catalog)}${sec('Product page',s.product)}</div>`;
- const place=el=>img(el.dataset.f).then(u=>{if(u&&el.isConnected){el.src=u;el.onload=()=>el.classList.add('ld')}});
- document.querySelectorAll('#cur img').forEach(place);
- q.slice(1,4).forEach(n=>n.catalog.concat(n.product.slice(0,1)).forEach(img)); // prefetch next stores
+ bundle(s.domain).then(b=>{document.querySelectorAll('#cur img').forEach(el=>{const u=b&&b[el.dataset.f];if(u&&el.isConnected){el.src=u;el.classList.add('ld')}})});
+ q.slice(1,6).forEach(n=>bundle(n.domain)); // prefetch next 5 stores
  window.scrollTo(0,0)}
 function settings(){
  const on=CFG.repo&&CFG.token,msg=window._msg?`<p style="color:var(--ign)">${esc(window._msg)}</p>`:'';
