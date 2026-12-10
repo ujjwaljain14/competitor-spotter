@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Competitor Spotter</title><meta name="robots" content="noindex">
+<style>
+:root{--bg:#f4f4f6;--card:#fff;--fg:#1b1b1f;--mut:#666;--pick:#1a9d4b;--ign:#c0392b;--line:#ddd}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--card:#1c1c20;--fg:#eee;--mut:#999;--line:#333}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px}
+header h1{font-size:16px;margin:0 0 6px}
+.tabs{display:flex;gap:6px}.tabs button{flex:1;padding:8px 4px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;font-size:13px}
+.tabs button.on{background:var(--fg);color:var(--bg)}
+main{padding:10px;max-width:760px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.top{padding:10px 12px}.dom{font-weight:600;font-size:16px;word-break:break-all}
+.badge{display:inline-block;font-size:11px;background:#e8f0fe;color:#1a56c4;border-radius:10px;padding:2px 8px;margin:4px 4px 0 0}
+.badge.g{background:#e3f6ea;color:#17803d}.badge.s{background:#eee;color:#555}
+.live{font-size:13px}.lbl{font-size:12px;color:var(--mut);padding:4px 12px 2px}
+.strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px 6px;-webkit-overflow-scrolling:touch}
+.strip img{width:80vw;max-width:420px;height:auto;scroll-snap-align:start;border:1px solid var(--line);border-radius:6px;flex:none;background:#ddd;min-height:200px}
+.act{display:flex;gap:8px;padding:10px 12px}.act button{flex:1;padding:14px;border:0;border-radius:10px;font-size:16px;font-weight:600;color:#fff}
+.p{background:var(--pick)}.i{background:var(--ign)}.u{background:#777}
+.note{padding:6px 12px;color:var(--mut);font-size:13px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+</style></head><body>
+<header><h1>Competitor Spotter <span id="info" style="font-weight:400;color:var(--mut);font-size:12px"></span></h1>
+<div class="tabs"><button data-t="undecided" class="on">To review</button><button data-t="pick">Picked</button><button data-t="ignore">Ignored</button><button data-t="waiting">Waiting</button></div></header>
+<main id="m"></main>
+<script>
+const LS=window.localStorage;
+let CFG={repo:LS.getItem('sp_repo')||'',token:LS.getItem('sp_token')||''};
+let data=null,dec={},tab='undecided';
+const m=document.getElementById('m');
+const API='https://api.github.com/repos/';
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function hdr(raw){return {'Authorization':'Bearer '+CFG.token,'Accept':raw?'application/vnd.github.raw+json':'application/vnd.github+json'}}
+async function getJSON(path,ref){const r=await fetch(API+CFG.repo+'/contents/'+path+'?ref='+ref,{headers:hdr(true),cache:'no-store'});if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
+function setup(msg){m.innerHTML='<div class="card"><div class="top"><div class="dom">Connect</div><p class="note" style="padding:6px 0">'+(msg||'')+'Enter your private repo (owner/name) and a read+write token limited to that repo. They stay in this browser only.</p>'+
+ '<input id="r" placeholder="owner/private-repo" value="'+esc(CFG.repo)+'" style="width:100%;padding:10px;margin:4px 0"><input id="t" type="password" placeholder="GitHub token" style="width:100%;padding:10px;margin:4px 0"></div>'+
+ '<div class="act"><button class="p" onclick="save()">Connect</button></div></div>'}
+function save(){CFG.repo=document.getElementById('r').value.trim();CFG.token=document.getElementById('t').value.trim();LS.setItem('sp_repo',CFG.repo);LS.setItem('sp_token',CFG.token);load()}
+async function load(){
+ if(!CFG.repo||!CFG.token)return setup('');
+ try{data=await getJSON('data.json','main');try{dec=await getJSON('decisions.json','main')}catch(e){dec={}}render()}
+ catch(e){setup('Could not load ('+esc(e.message)+'). ')}}
+function bucket(s){const d=dec[s.domain];if(d)return d.decision;return s.catalog.length?'undecided':'waiting'}
+function render(){
+ const c={undecided:0,pick:0,ignore:0,waiting:0};data.stores.forEach(s=>c[bucket(s)]++);
+ document.querySelectorAll('.tabs button').forEach(b=>{const t=b.dataset.t;b.classList.toggle('on',t===tab);
+  b.textContent={undecided:'To review',pick:'Picked',ignore:'Ignored',waiting:'Waiting'}[t]+' '+c[t]});
+ document.getElementById('info').textContent=data.total+' india stores';
+ let list=data.stores.filter(s=>bucket(s)===tab);
+ if(tab==='undecided')list.sort((a,b)=>(b.badges.length-a.badges.length)||(b.ts-a.ts));
+ if(tab==='waiting'){m.innerHTML='<div class="empty">'+(data.total-c.undecided-c.pick-c.ignore)+' stores not captured yet.</div>';return}
+ if(!list.length){m.innerHTML='<div class="empty">Nothing here.</div>';return}
+ m.innerHTML=list.slice(0,40).map(card).join('');
+ m.querySelectorAll('img[data-f]').forEach(loadImg);
+}
+const cache={};
+async function loadImg(img){const f=img.dataset.f;
+ try{if(!cache[f]){const r=await fetch(API+CFG.repo+'/contents/'+f.split('/').map(encodeURIComponent).join('/')+'?ref=shots',{headers:hdr(true)});if(!r.ok)return;cache[f]=URL.createObjectURL(await r.blob())}img.src=cache[f]}catch(e){}}
+function strip(label,a){if(!a.length)return'';return '<div class="lbl">'+label+'</div><div class="strip">'+a.map(f=>'<img data-f="'+esc(f)+'" alt="">').join('')+'</div>'}
+function card(s){
+ const d=dec[s.domain];
+ const b=s.badges.map(x=>'<span class="badge '+(x.includes('likely')||x.includes('exact')?'g':'')+'">'+esc(x)+'</span>').join('');
+ const acts=d?'<button class="u" onclick="decide(\''+s.domain+'\',\'undo\')">Undo ('+d.decision+')</button>'
+  :'<button class="i" onclick="decide(\''+s.domain+'\',\'ignore\')">Ignore</button><button class="p" onclick="decide(\''+s.domain+'\',\'pick\')">Pick</button>';
+ return '<div class="card"><div class="top"><div class="dom">'+esc(s.domain)+'</div>'+b+
+  '<div class="live"><a href="https://'+esc(s.domain)+'" target="_blank" rel="noopener noreferrer">Open live store &#8599;</a></div></div>'+
+  strip('Catalog',s.catalog)+strip('Product page',s.product)+(s.catalog.length?'':'<div class="note">Screenshots removed.</div>')+'<div class="act">'+acts+'</div></div>'}
+async function decide(d,v){
+ for(let i=0;i<3;i++){
+  const r=await fetch(API+CFG.repo+'/contents/decisions.json?ref=main',{headers:hdr(false),cache:'no-store'});
+  let sha=null,cur={};
+  if(r.ok){const j=await r.json();sha=j.sha;cur=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))))}
+  if(v==='undo')delete cur[d];else cur[d]={decision:v,ts:Date.now()/1000};
+  const body={message:'decision',branch:'main',content:btoa(unescape(encodeURIComponent(JSON.stringify(cur)))),...(sha?{sha}:{})};
+  const p=await fetch(API+CFG.repo+'/contents/decisions.json',{method:'PUT',headers:{...hdr(false),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(p.ok){dec=cur;render();return}
+  if(p.status!==409&&p.status!==422)break}
+ alert('Could not save, try again')}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();window.scrollTo(0,0)});
+load();setInterval(()=>{if(CFG.token)load()},30*60*1000);
+</script></body></html>
