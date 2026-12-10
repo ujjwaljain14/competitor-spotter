@@ -1,96 +1,144 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Competitor Spotter</title><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0a0e0c">
+<title>Competitor Spotter</title>
 <style>
-:root{--bg:#f4f4f6;--card:#fff;--fg:#1b1b1f;--mut:#666;--pick:#1a9d4b;--ign:#c0392b;--line:#ddd}
-@media(prefers-color-scheme:dark){:root{--bg:#111;--card:#1c1c20;--fg:#eee;--mut:#999;--line:#333}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px}
-header h1{font-size:16px;margin:0 0 6px}
-.tabs{display:flex;gap:6px}.tabs button{flex:1;padding:8px 4px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;font-size:13px}
-.tabs button.on{background:var(--fg);color:var(--bg)}
-main{padding:10px;max-width:760px;margin:auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
-.top{padding:10px 12px}.dom{font-weight:600;font-size:16px;word-break:break-all}
-.badge{display:inline-block;font-size:11px;background:#e8f0fe;color:#1a56c4;border-radius:10px;padding:2px 8px;margin:4px 4px 0 0}
-.badge.g{background:#e3f6ea;color:#17803d}.badge.s{background:#eee;color:#555}
-.live{font-size:13px}.lbl{font-size:12px;color:var(--mut);padding:4px 12px 2px}
-.strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12px 6px;-webkit-overflow-scrolling:touch}
-.strip img{width:80vw;max-width:420px;height:auto;scroll-snap-align:start;border:1px solid var(--line);border-radius:6px;flex:none;background:#ddd;min-height:200px}
-.act{display:flex;gap:8px;padding:10px 12px}.act button{flex:1;padding:14px;border:0;border-radius:10px;font-size:16px;font-weight:600;color:#fff}
-.p{background:var(--pick)}.i{background:var(--ign)}.u{background:#777}
-.note{padding:6px 12px;color:var(--mut);font-size:13px}
-.empty{text-align:center;color:var(--mut);padding:40px 10px}
+:root{--bg:#0a0e0c;--card:#0f1512;--fg:#d7ffe9;--mut:#6f8f80;--line:#1d2b24;--pick:#00e68a;--ign:#ff4d6d;--acc:#00e68a;--sh:0 0 0 1px #00e68a12,0 0 24px #00e68a0d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background-image:radial-gradient(#00e68a0a 1px,transparent 1px);background-size:22px 22px}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:640px;margin:0 auto;min-height:100vh;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:10;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+header h1{font-size:15px;margin:0;flex:1;color:var(--acc);font-weight:600}header h1:before{content:'$ ';color:var(--mut)}header h1:after{content:'_';animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.pill{font-size:12px;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:2px 8px}
+#sv{font-size:12px;color:var(--mut);min-width:60px;text-align:right}
+.store{background:var(--card);margin:12px;border-radius:8px;box-shadow:var(--sh);overflow:hidden;border:1px solid var(--line)}
+.store .hd{padding:14px 16px 10px}
+.dom{font-size:19px;font-weight:700;word-break:break-all;color:var(--fg)}.dom:before{content:'> ';color:var(--acc)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.b{font-size:12px;padding:2px 8px;border-radius:3px;background:var(--bg);color:var(--mut);border:1px solid var(--line)}
+.b.g{background:#00e68a1a;color:var(--pick);border-color:#00e68a66}
+.open{display:inline-block;margin-top:4px;color:var(--acc);font-weight:600;text-decoration:none}
+.sec{padding:8px 16px 4px;font-size:12px;color:var(--mut)}.sec:before{content:'// '}
+.shot{display:block;width:100%;height:auto;min-height:220px;background:linear-gradient(90deg,var(--bg),var(--line),var(--bg));background-size:200% 100%;animation:sk 1.2s infinite linear;border-top:1px solid var(--line)}
+.shot.ld{animation:none;background:none}
+@keyframes sk{to{background-position:-200% 0}}
+#bar{position:fixed;left:0;right:0;bottom:56px;z-index:12;padding:10px 12px calc(10px + env(safe-area-inset-bottom)*0);background:linear-gradient(transparent,var(--bg) 35%);display:flex;gap:12px;max-width:640px;margin:0 auto}
+#bar button{flex:1;height:58px;border-radius:8px;font:700 16px ui-monospace,Menlo,monospace;background:var(--bg);transition:transform .08s}
+#bar button:active{transform:scale(.96)}
+#bi{border:2px solid var(--ign);color:var(--ign)}#bp{border:2px solid var(--pick);color:var(--pick);box-shadow:0 0 18px #00e68a33}#bi:active{background:var(--ign);color:#000}#bp:active{background:var(--pick);color:#000}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:13;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);max-width:640px;margin:0 auto}
+nav button{flex:1;border:0;background:none;padding:10px 0 9px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;height:56px}
+nav button b{font-size:16px;color:var(--fg)}nav button{font-family:inherit}nav button.on{color:var(--acc)}nav button.on b{color:var(--acc)}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.row .t{flex:1;min-width:0}.row .t a{font-weight:600;color:var(--fg);text-decoration:none;word-break:break-all}
+.row button,.btn{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 12px;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#000}
+.empty{text-align:center;color:var(--mut);padding:60px 24px}
+.empty big{display:block;font-size:42px;margin-bottom:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px;padding:14px 16px}
+.panel h3{margin:0 0 4px;font-size:16px}.panel p{margin:4px 0 10px;color:var(--mut);font-size:13px}
+.panel input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);margin:4px 0;font:16px ui-monospace,Menlo,monospace}
+.panel .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:140px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#000;border:1px solid var(--acc);color:var(--fg);border-radius:6px;padding:11px 14px;display:flex;gap:14px;align-items:center;z-index:30;transition:.18s;max-width:92vw;font-size:14px}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{background:none;border:0;color:var(--acc);font-weight:700;font-size:15px}
 </style></head><body>
-<header><h1><span style="float:right;cursor:pointer;font-size:20px" onclick="openSettings()" title="Settings">&#9881;</span>Competitor Spotter <span id="info" style="font-weight:400;color:var(--mut);font-size:12px"></span></h1>
-<div class="tabs"><button data-t="undecided" class="on">To review</button><button data-t="pick">Picked</button><button data-t="ignore">Ignored</button><button data-t="waiting">Waiting</button></div></header>
-<main id="m"></main>
+<div id="app">
+ <header><h1>competitor-spotter</h1><span class="pill" id="left"></span><span id="sv"></span></header>
+ <main id="m"></main>
+</div>
+<div id="bar" style="display:none"><button id="bi">[x] ignore</button><button id="bp">[✓] pick</button></div>
+<div id="toast"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+<nav id="nav">
+ <button data-v="review"><b id="n-r">0</b>review</button>
+ <button data-v="pick"><b id="n-p">0</b>picked</button>
+ <button data-v="ignore"><b id="n-i">0</b>ignored</button>
+ <button data-v="settings"><b>⚙</b>config</button>
+</nav>
 <script>
-const LS=window.localStorage;
+const LS=window.localStorage,API='https://api.github.com/repos/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let CFG={repo:LS.getItem('sp_repo')||'',token:LS.getItem('sp_token')||''};
-try{const h=location.hash;const m0=h.match(/^#(?:setup|c)=(.+)$/);if(m0){applyCode(m0[1]);history.replaceState(null,'',location.pathname)}}catch(e){}
-let data=null,dec={},tab='undecided';
-const m=document.getElementById('m');
-const API='https://api.github.com/repos/';
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function hdr(raw){return {'Authorization':'Bearer '+CFG.token,'Accept':raw?'application/vnd.github.raw+json':'application/vnd.github+json'}}
-async function getJSON(path,ref){const r=await fetch(API+CFG.repo+'/contents/'+path+'?ref='+ref,{headers:hdr(true),cache:'no-store'});if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
-function applyCode(raw){try{raw=raw.trim();if(raw.includes('#'))raw=raw.split('#').pop().replace(/^(setup|c)=/,'');raw=raw.replace(/^(setup|c)=/,'');const [r,t]=atob(raw).split('|');if(!r||!t||!r.includes('/'))return false;CFG.repo=r;CFG.token=t;LS.setItem('sp_repo',r);LS.setItem('sp_token',t);return true}catch(e){return false}}
-function code(){return btoa(CFG.repo+'|'+CFG.token)}
-function link(){return location.origin+location.pathname+'#setup='+code()}
-async function copy(t,msg){try{await navigator.clipboard.writeText(t);alert(msg)}catch(e){prompt('Copy this:',t)}}
-function openSettings(){tab='settings';setup('')}
-function setup(msg){const on=CFG.repo&&CFG.token;
- m.innerHTML='<div class="card"><div class="top"><div class="dom">Connection</div><p class="note" style="padding:6px 0">'+(msg||'')+'Private data repo and a token limited to it. Stored only in this browser.</p>'+
- '<input id="r" placeholder="owner/private-repo" value="'+esc(CFG.repo)+'" style="width:100%;padding:10px;margin:4px 0"><input id="t" type="password" placeholder="GitHub token" value="'+esc(CFG.token)+'" style="width:100%;padding:10px;margin:4px 0"></div>'+
- '<div class="act"><button class="p" onclick="save()">'+(on?'Update &amp; reload':'Connect')+'</button>'+(on?'<button class="u" onclick="forget()">Forget</button>':'')+'</div></div>'+
- (on?'<div class="card"><div class="top"><div class="dom">Use on another phone</div><p class="note" style="padding:6px 0">Copy the setup link, send it to yourself and open it on the other device. It connects automatically. <b>Treat it like a password</b>: it contains your token.</p></div><div class="act"><button class="p" onclick="copy(link(),\'Setup link copied\')">Copy setup link</button><button class="u" onclick="copy(code(),\'Setup code copied\')">Copy setup code</button></div><p class="note">Home-screen app on iPhone has its own storage: open it, go to Settings and paste the setup code below.</p></div>':'')+
- '<div class="card"><div class="top"><div class="dom">Have a setup code?</div><p class="note" style="padding:6px 0">Paste the setup code or link from your other device.</p><input id="sc" placeholder="Paste setup code or link" style="width:100%;padding:10px;margin:4px 0"></div><div class="act"><button class="p" onclick="useCode()">Connect this device</button></div></div>'+
- (on?'<div class="act"><button class="u" onclick="tab=\'undecided\';load()">Back to stores</button></div>':'')}
-function useCode(){if(applyCode(document.getElementById('sc').value)){tab='undecided';load()}else alert('That setup code is not valid')}
-function forget(){LS.removeItem('sp_repo');LS.removeItem('sp_token');CFG={repo:'',token:''};data=null;setup('')}
-function save(){CFG.repo=document.getElementById('r').value.trim();CFG.token=document.getElementById('t').value.trim();LS.setItem('sp_repo',CFG.repo);LS.setItem('sp_token',CFG.token);tab='undecided';load()}
+let data=null,dec={},view='review',pend={},flushT=null,saving=false,tT=null,lastUndo=null;
+// ---- setup links / codes
+function applyCode(raw){try{raw=raw.trim();const mm=raw.match(/#(?:setup|c)=(.+)$/);if(mm)raw=mm[1];raw=raw.replace(/^(setup|c)=/,'');const [r,t]=atob(raw).split('|');if(!r||!t||!r.includes('/'))return false;CFG={repo:r,token:t};LS.setItem('sp_repo',r);LS.setItem('sp_token',t);return true}catch(e){return false}}
+try{const h=location.hash;if(/^#(setup|c)=/.test(h)){applyCode(h);history.replaceState(null,'',location.pathname)}}catch(e){}
+const code=()=>btoa(CFG.repo+'|'+CFG.token),link=()=>location.origin+location.pathname+'#setup='+code();
+// ---- github
+const hdr=raw=>({Authorization:'Bearer '+CFG.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'});
+async function getJSON(path){const r=await fetch(API+CFG.repo+'/contents/'+path+'?ref=main',{headers:hdr(true),cache:'no-store'});if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
+const cache=new Map();
+function img(f){if(!cache.has(f))cache.set(f,fetch(API+CFG.repo+'/contents/'+f.split('/').map(encodeURIComponent).join('/')+'?ref=shots',{headers:hdr(true)}).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(b)).catch(()=>{cache.delete(f);return null}));return cache.get(f)}
+// ---- data
+const bucket=s=>dec[s.domain]?dec[s.domain].decision:(s.catalog.length?'review':'wait');
+const queue=()=>data?data.stores.filter(s=>bucket(s)==='review'):[];
 async function load(){
- if(!CFG.repo||!CFG.token)return setup('');
- try{data=await getJSON('data.json','main');try{dec=await getJSON('decisions.json','main')}catch(e){dec={}}render()}
- catch(e){setup('Could not load ('+esc(e.message)+'). ')}}
-function bucket(s){const d=dec[s.domain];if(d)return d.decision;return s.catalog.length?'undecided':'waiting'}
+ if(!CFG.repo||!CFG.token){view='settings';return render()}
+ try{const [d,c]=await Promise.all([getJSON('data.json'),getJSON('decisions.json').catch(()=>({}))]);
+  if(!Object.keys(pend).length&&!saving)dec=c;data=d;try{LS.setItem('sp_cache',JSON.stringify({d,c:dec}))}catch(e){}
+ }catch(e){if(!data){setMsg('Could not load: '+e.message+'. Check Settings.');view='settings'}}
+ render()}
+function setMsg(t){window._msg=t}
+function counts(){const c={review:0,pick:0,ignore:0};(data?data.stores:[]).forEach(s=>{const b=bucket(s);if(c[b]!==undefined)c[b]++});
+ $('n-r').textContent=c.review;$('n-p').textContent=c.pick;$('n-i').textContent=c.ignore;$('left').textContent='['+c.review+' left]';
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));return c}
+// ---- render
 function render(){
- const c={undecided:0,pick:0,ignore:0,waiting:0};data.stores.forEach(s=>c[bucket(s)]++);
- document.querySelectorAll('.tabs button').forEach(b=>{const t=b.dataset.t;b.classList.toggle('on',t===tab);
-  b.textContent={undecided:'To review',pick:'Picked',ignore:'Ignored',waiting:'Waiting'}[t]+' '+c[t]});
- document.getElementById('info').textContent=data.total+' india stores';
- let list=data.stores.filter(s=>bucket(s)===tab);
- if(tab==='undecided')list.sort((a,b)=>(b.badges.length-a.badges.length)||(b.ts-a.ts));
- if(tab==='waiting'){m.innerHTML='<div class="empty">'+(data.total-c.undecided-c.pick-c.ignore)+' stores not captured yet.</div>';return}
- if(!list.length){m.innerHTML='<div class="empty">Nothing here.</div>';return}
- m.innerHTML=list.slice(0,40).map(card).join('');
- m.querySelectorAll('img[data-f]').forEach(loadImg);
-}
-const cache={};
-async function loadImg(img){const f=img.dataset.f;
- try{if(!cache[f]){const r=await fetch(API+CFG.repo+'/contents/'+f.split('/').map(encodeURIComponent).join('/')+'?ref=shots',{headers:hdr(true)});if(!r.ok)return;cache[f]=URL.createObjectURL(await r.blob())}img.src=cache[f]}catch(e){}}
-function strip(label,a){if(!a.length)return'';return '<div class="lbl">'+label+'</div><div class="strip">'+a.map(f=>'<img data-f="'+esc(f)+'" alt="">').join('')+'</div>'}
-function card(s){
- const d=dec[s.domain];
- const b=s.badges.map(x=>'<span class="badge '+(x.includes('likely')||x.includes('exact')?'g':'')+'">'+esc(x)+'</span>').join('');
- const acts=d?'<button class="u" onclick="decide(\''+s.domain+'\',\'undo\')">Undo ('+d.decision+')</button>'
-  :'<button class="i" onclick="decide(\''+s.domain+'\',\'ignore\')">Ignore</button><button class="p" onclick="decide(\''+s.domain+'\',\'pick\')">Pick</button>';
- return '<div class="card"><div class="top"><div class="dom">'+esc(s.domain)+'</div>'+b+
-  '<div class="live"><a href="https://'+esc(s.domain)+'" target="_blank" rel="noopener noreferrer">Open live store &#8599;</a></div></div>'+
-  strip('Catalog',s.catalog)+strip('Product page',s.product)+(s.catalog.length?'':'<div class="note">Screenshots removed.</div>')+'<div class="act">'+acts+'</div></div>'}
-async function decide(d,v){
- for(let i=0;i<3;i++){
-  const r=await fetch(API+CFG.repo+'/contents/decisions.json?ref=main',{headers:hdr(false),cache:'no-store'});
-  let sha=null,cur={};
-  if(r.ok){const j=await r.json();sha=j.sha;cur=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))))}
-  if(v==='undo')delete cur[d];else cur[d]={decision:v,ts:Date.now()/1000};
-  const body={message:'decision',branch:'main',content:btoa(unescape(encodeURIComponent(JSON.stringify(cur)))),...(sha?{sha}:{})};
-  const p=await fetch(API+CFG.repo+'/contents/decisions.json',{method:'PUT',headers:{...hdr(false),'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(p.ok){dec=cur;render();return}
-  if(p.status!==409&&p.status!==422)break}
- alert('Could not save, try again')}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;if(!data)return load();render();window.scrollTo(0,0)});
-load();setInterval(()=>{if(CFG.token&&tab!=='settings')load()},30*60*1000);
+ const c=counts();$('bar').style.display=view==='review'&&queue().length?'flex':'none';
+ if(view==='settings')return settings();
+ if(!data){$('m').innerHTML='<div class="empty"><big>⏳</big>Loading…</div>';return}
+ if(view==='review')return review();
+ const list=data.stores.filter(s=>bucket(s)===view);
+ $('m').innerHTML=list.length?list.map(s=>`<div class="row"><div class="t"><a href="https://${esc(s.domain)}" target="_blank" rel="noopener noreferrer">${esc(s.domain)} ↗</a></div><button data-undo="${esc(s.domain)}">${view==='pick'?'Remove':'Restore'}</button></div>`).join(''):`<div class="empty"><big>${view==='pick'?'⭐':'🗑️'}</big>Nothing here yet.</div>`;
+ window.scrollTo(0,0)}
+function review(){
+ const q=queue(),s=q[0];
+ if(!s){$('m').innerHTML=`<div class="empty"><big>✔</big>queue empty.<br>New stores appear as they are found (${data.total} Indian stores total, the rest still being captured).</div>`;return}
+ const sec=(t,a)=>a.length?`<div class="sec">${t}</div>`+a.map(f=>`<img class="shot" data-f="${esc(f)}" alt="">`).join(''):'';
+ $('m').innerHTML=`<div class="store" id="cur"><div class="hd"><div class="dom">${esc(s.domain)}</div><div class="badges">${s.badges.map(x=>`<span class="b ${/likely|exact/.test(x)?'g':''}">${esc(x)}</span>`).join('')}</div><a class="open" href="https://${esc(s.domain)}" target="_blank" rel="noopener noreferrer">open --live ↗</a></div>${sec('Catalog',s.catalog)}${sec('Product page',s.product)}</div>`;
+ const place=el=>img(el.dataset.f).then(u=>{if(u&&el.isConnected){el.src=u;el.onload=()=>el.classList.add('ld')}});
+ document.querySelectorAll('#cur img').forEach(place);
+ q.slice(1,4).forEach(n=>n.catalog.concat(n.product.slice(0,1)).forEach(img)); // prefetch next stores
+ window.scrollTo(0,0)}
+function settings(){
+ const on=CFG.repo&&CFG.token,msg=window._msg?`<p style="color:var(--ign)">${esc(window._msg)}</p>`:'';
+ $('m').innerHTML=msg+`<div class="panel"><h3>Connection</h3><p>Private data repo and a token limited to it. Stored only in this browser.</p><input id="r" placeholder="owner/private-repo" value="${esc(CFG.repo)}" autocapitalize="off"><input id="t" type="password" placeholder="GitHub token" value="${esc(CFG.token)}"><div class="acts"><button class="btn pri" id="sv1">${on?'Update & reload':'Connect'}</button>${on?'<button class="btn" id="fg">Forget on this device</button>':''}</div></div>`+
+ (on?`<div class="panel"><h3>Use on another phone</h3><p>Copy the setup link, send it to yourself and open it on the new device. It connects by itself. <b>Treat it like a password</b>: it contains your token.</p><div class="acts"><button class="btn pri" id="cl">Copy setup link</button><button class="btn" id="cc">Copy setup code</button></div></div>`:'')+
+ `<div class="panel"><h3>Have a setup code?</h3><p>Paste the code or link from your other device. (iPhone home-screen apps keep their own storage: paste here.)</p><input id="sc" placeholder="Paste setup code or link"><div class="acts"><button class="btn pri" id="uc">Connect this device</button></div></div>`;
+ $('sv1').onclick=()=>{CFG={repo:$('r').value.trim(),token:$('t').value.trim()};LS.setItem('sp_repo',CFG.repo);LS.setItem('sp_token',CFG.token);window._msg='';data=null;view='review';load()};
+ if($('fg'))$('fg').onclick=()=>{LS.removeItem('sp_repo');LS.removeItem('sp_token');CFG={repo:'',token:''};data=null;settings()};
+ if($('cl'))$('cl').onclick=()=>cp(link(),'Setup link copied');if($('cc'))$('cc').onclick=()=>cp(code(),'Setup code copied');
+ $('uc').onclick=()=>{if(applyCode($('sc').value)){window._msg='';data=null;view='review';load()}else toast('That code is not valid')};
+ window.scrollTo(0,0)}
+async function cp(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){prompt('Copy this:',t)}}
+// ---- decisions: instant UI, background batched save
+function toast(msg,undo){$('tmsg').textContent=msg;$('tundo').style.display=undo?'':'none';lastUndo=undo||null;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),4500)}
+function setDec(d,v){if(v)dec[d]={decision:v,ts:Date.now()/1000};else delete dec[d];pend[d]=v?dec[d]:null;sv('Saving…');clearTimeout(flushT);flushT=setTimeout(flush,800)}
+function decide(v){const s=queue()[0];if(!s)return;setDec(s.domain,v);toast((v==='pick'?'Picked ':'Ignored ')+s.domain,s.domain);render()}
+function undo(d){setDec(d,null);toast('Back in review',null);render()}
+$('tundo').onclick=()=>{if(lastUndo){const d=lastUndo;lastUndo=null;$('toast').classList.remove('on');undo(d);view='review';render()}};
+$('bp').onclick=()=>decide('pick');$('bi').onclick=()=>decide('ignore');
+$('m').onclick=e=>{const d=e.target.dataset&&e.target.dataset.undo;if(d)undo(d)};
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+addEventListener('keydown',e=>{if(view!=='review'||/INPUT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='p')decide('pick');else if(e.key==='ArrowLeft'||e.key==='x')decide('ignore');else if(e.key==='z'&&lastUndo)$('tundo').click()});
+function sv(t){$('sv').textContent=t}
+async function flush(){
+ if(saving){flushT=setTimeout(flush,500);return}
+ const batch=pend;pend={};if(!Object.keys(batch).length)return;saving=true;
+ try{let ok=false;for(let i=0;i<4&&!ok;i++){
+   const r=await fetch(API+CFG.repo+'/contents/decisions.json?ref=main',{headers:hdr(false),cache:'no-store'});
+   let sha=null,cur={};if(r.ok){const j=await r.json();sha=j.sha;cur=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))))}
+   for(const k in batch){if(batch[k])cur[k]=batch[k];else delete cur[k]}
+   const p=await fetch(API+CFG.repo+'/contents/decisions.json',{method:'PUT',headers:{...hdr(false),'Content-Type':'application/json'},body:JSON.stringify({message:'decisions',branch:'main',content:btoa(unescape(encodeURIComponent(JSON.stringify(cur)))),...(sha?{sha}:{})})});
+   if(p.ok)ok=true;else if(p.status!==409&&p.status!==422)break}
+  if(!ok)throw 0;saving=false;sv(Object.keys(pend).length?'Saving…':'Saved ✓');if(Object.keys(pend).length)flushT=setTimeout(flush,300)}
+ catch(e){for(const k in batch)if(!(k in pend))pend[k]=batch[k];saving=false;sv('Retrying…');flushT=setTimeout(flush,8000)}}
+addEventListener('beforeunload',e=>{if(Object.keys(pend).length||saving){e.preventDefault();e.returnValue=''}});
+// ---- boot: paint from cache instantly, then refresh
+try{const c=JSON.parse(LS.getItem('sp_cache')||'null');if(c&&CFG.token){data=c.d;dec=c.c||{};}}catch(e){}
+render();load();
+setInterval(()=>{if(CFG.token&&view!=='settings'&&!Object.keys(pend).length&&!saving)load()},10*60*1000);
 </script></body></html>
