@@ -132,6 +132,13 @@ const hdr=raw=>({Authorization:'Bearer '+CFG.token,Accept:raw?'application/vnd.g
 async function getJSON(path){const r=await fetch(API+CFG.repo+'/contents/'+path+'?ref=main',{headers:hdr(true),cache:'no-store'});if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
 const bundles=new Map();
 function bundle(d){if(!bundles.has(d))bundles.set(d,fetch(API+CFG.repo+'/contents/b/'+encodeURIComponent(d)+'.json?ref=shots',{headers:hdr(true)}).then(r=>r.ok?r.json():Promise.reject()).catch(()=>{bundles.delete(d);return null}));return bundles.get(d)}
+let pumping=false;
+async function ahead(q){ // keep ~20 stores' screenshots loaded in the background, 3 at a time, topped up after every decision
+ for(const k of [...bundles.keys()])if(dec[k])bundles.delete(k);
+ if(pumping)return;pumping=true;
+ const want=q.slice(0,20).map(s=>s.domain).filter(d=>!bundles.has(d));let i=0;
+ const w=async()=>{while(i<want.length){await bundle(want[i++])}};
+ try{await Promise.all([w(),w(),w()])}finally{pumping=false}}
 const bucket=s=>dec[s.domain]?dec[s.domain].decision:(s.catalog.length?'review':'wait');
 function queue(){if(!data)return[];const q=data.stores.filter(s=>bucket(s)==='review');const a=q.filter(s=>!skipped.includes(s.domain)),b=skipped.map(d=>q.find(s=>s.domain===d)).filter(Boolean);return a.concat(b)}
 async function load(){
@@ -179,7 +186,7 @@ function review(c){
   <div class="deskact"><button class="btn" data-a="skip">${ic('skip')} Skip</button><div class="split"><button class="i" data-a="ignore">${ic('x')} Ignore</button><button class="p" data-a="pick">${ic('check')} Pick</button></div><button class="btn" data-a="back">${ic('undo')} Undo</button></div>
  </div>`;
  bundle(s.domain).then(b=>{document.querySelectorAll('#cur img').forEach(el=>{const u=b&&b[el.dataset.f];if(u&&el.isConnected){el.src=u;el.classList.add('ld')}})});
- q.slice(1,6).forEach(n=>bundle(n.domain));
+ ahead(q);
  window.scrollTo(0,0)}
 function settings(){
  const on=CFG.repo&&CFG.token,msg=window._msg?`<div class="panel" style="border-color:var(--red);color:#ff9aa5">${esc(window._msg)}</div>`:'';
